@@ -2,8 +2,6 @@
 
 # AvioWeave Emergency Services
 
-> **Working codename — not yet confirmed by Lewis.**
-
 Police, fire and EMS vehicles, their stations/facilities, and the dispatch chatter that goes with them,
 for the county sim's roads. Part of the [AvioWeave](https://github.com/avioweave) family. All AvioWeave
 libraries: https://github.com/avioweave and https://avioweave.github.io/
