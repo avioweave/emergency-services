@@ -113,6 +113,28 @@ repo and this one's police/fire/EMS fleet, every vehicle class in Lewis's wishli
 scope. Flagging explicitly here so Lewis can correct this if he meant something broader by "motor
 vehicles."
 
+## Building geometry: use avioweave-buildings, don't reinvent it
+
+[avioweave/avioweave-buildings](https://git.lewismoten.com/lewismoten/avioweave-buildings) (private Forgejo
+repo; not yet on GitHub) is the parametric building generator already used by AvioWeave Sim, and it now has
+catalog types for every stationary facility this repo's wishlist calls for:
+
+- `police` — police station (entry canopy, flagpole)
+- `fire_station` — apparatus bay doors (per-bay sizing for a tiller/TDA vs. a standard pumper is noted as
+  future work there, not solved yet) and a hose tower
+- `jail` / `prison` — **one size/security tier, not three types.** This repo's wishlist above asks to "model
+  distinctly" county jail vs. state prison vs. supermax; avioweave-buildings made the opposite call after
+  checking its own PROFILE (night-light occupancy) and ZONING (land use) conventions and finding neither has
+  a concept of security level — so supermax is modeled as the large end of `prison`'s size range, sharing the
+  same perimeter fence / watchtower / narrow-slit-window look as the smaller `jail`. Revisit only if a real
+  gameplay/visual need for a third tier shows up.
+- `hospital` — emergency canopy, helipad, penthouse, H sign (ambulance-bay-adjacent geometry this repo needs
+  lives there already)
+
+**Generate these buildings from avioweave-buildings; do not build parallel police/fire/jail/hospital building
+geometry in this repo.** What stays here is everything avioweave-buildings doesn't do: the vehicles, the bay
+*sizing* variance per apparatus class, the E911 dispatch-room interior/light-pole detail, and dispatch audio.
+
 ## Not in scope here
 
 - Civilian cars/trucks — [avioweave/automobiles](https://github.com/avioweave/automobiles)
