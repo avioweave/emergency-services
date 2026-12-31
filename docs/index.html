@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AvioWeave Emergency Services demo</title>
+<meta name="description" content="Procedural three.js emergency vehicles: a tiller (tractor-drawn aerial) fire truck with an independently tillerman-steered rear axle, a marked police cruiser/SUV with a light bar, and a Type III ambulance.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="AvioWeave Emergency Services">
+<meta property="og:description" content="Procedural three.js emergency vehicles for the county sim's roads: tiller fire truck, police cruiser, ambulance.">
+<meta property="og:url" content="https://avioweave.github.io/emergency-services/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="AvioWeave Emergency Services">
+<meta name="twitter:description" content="Procedural three.js emergency vehicles for the county sim's roads: tiller fire truck, police cruiser, ambulance.">
+<link rel="stylesheet" href="demo.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/" } }</script>
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+</head>
+<body>
+<header>
+  <h1>AvioWeave Emergency Services <small>demo</small></h1>
+  <p class="lede">Tiller fire truck, police cruiser/SUV and Type III ambulance. Drag to orbit, right-drag to pan,
+    scroll to zoom. <a href="https://github.com/avioweave/emergency-services#readme">How to use it</a></p>
+</header>
+<main>
+  <figure class="view" id="view">
+    <canvas id="scene" tabindex="0" aria-label="3D view of the generated vehicle"></canvas>
+    <p class="nogl" hidden>This browser can't draw 3D (no WebGL 2), so the vehicle can't be shown.</p>
+    <output id="stats" class="stats"></output>
+  </figure>
+  <aside class="side">
+    <fieldset class="grp">
+      <legend>Vehicle</legend>
+      <label>Type <select id="type">
+        <option value="tiller_fire_truck">Tiller fire truck (TDA)</option>
+        <option value="police_cruiser">Police cruiser</option>
+        <option value="police_suv">Police SUV</option>
+        <option value="ambulance_type3">Ambulance (Type III)</option>
+      </select></label>
+      <label>Seed <input type="number" id="seed" value="7" min="0" step="1"> <button type="button" id="randomize">Randomize</button></label>
+    </fieldset>
+    <fieldset class="grp" id="grp-motion">
+      <legend>Motion</legend>
+      <label>Speed (m/s) <input type="range" id="speed" min="0" max="20" step="0.5" value="0"> <span id="speedOut"></span></label>
+      <label>Front steer <input type="range" id="frontSteer" min="-35" max="35" step="1" value="0"> <span id="frontSteerOut"></span></label>
+      <label class="row" id="row-rearSteer"><span>Tillerman rear steer</span></label>
+      <label><input type="range" id="rearSteer" min="-35" max="35" step="1" value="0"> <span id="rearSteerOut"></span></label>
+      <label>Articulation <input type="range" id="articulation" min="-30" max="30" step="1" value="0"> <span id="articulationOut"></span></label>
+      <p class="note" id="tillerNote">The front axle (driver) and the trailer's rear axle (tillerman) are independent
+        controls — move them separately to see the real TDA mechanism.</p>
+    </fieldset>
+    <fieldset class="grp" id="grp-ladder">
+      <legend>Aerial ladder</legend>
+      <label>Elevation <input type="range" id="ladderElev" min="0" max="80" step="1" value="8"> <span id="ladderElevOut"></span></label>
+      <label>Azimuth <input type="range" id="ladderAz" min="-90" max="90" step="1" value="0"> <span id="ladderAzOut"></span></label>
+    </fieldset>
+    <fieldset class="grp" id="grp-ambulance">
+      <legend>Ambulance doors</legend>
+      <label>Open <input type="range" id="doors" min="0" max="1" step="0.05" value="0"> <span id="doorsOut"></span></label>
+    </fieldset>
+    <fieldset class="grp">
+      <legend>Lights</legend>
+      <label class="row"><input type="checkbox" id="lightsOn" checked> Light bar on</label>
+    </fieldset>
+    <pre id="specOut" class="spec" aria-live="polite"></pre>
+  </aside>
+</main>
+<script type="module" src="demo.js"></script>
+</body>
+</html>

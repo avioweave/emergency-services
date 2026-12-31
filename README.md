@@ -9,6 +9,18 @@ Police, fire and EMS vehicles, their stations/facilities, and the dispatch chatt
 for the county sim's roads. Part of the [AvioWeave](https://github.com/avioweave) family. All AvioWeave
 libraries: https://github.com/avioweave and https://avioweave.github.io/
 
+**[Live demo](https://avioweave.github.io/emergency-services/)** — a tiller (tractor-drawn aerial) fire
+truck with a tillerman-operated rear axle that steers independently from the front driver, a marked
+police cruiser/SUV with a light bar, and a Type III ambulance. `npm test` runs the real test suite
+(`node --test test/*.test.mjs`).
+
+## Status
+
+The vehicle fleet (first bullet list below) is built: `src/` has procedural three.js generators for the
+tiller fire truck, police cruiser/SUV and Type III ambulance, with a working demo and tests. Facilities
+(stations, jail, hospital, E911 dispatch center) and the audio/dispatch module are still vision-only —
+see "Vision" below for what's planned there.
+
 **See the family together:** [AvioWeave Sim](https://github.com/avioweave/sim) drives and flies a real
 county (Warren County, Virginia); this repo supplies the emergency-services vehicles, buildings and
 dispatch audio that live alongside its road network and [avioweave/automobiles](https://github.com/avioweave/automobiles)'s
