@@ -21,6 +21,16 @@ tiller fire truck, police cruiser/SUV and Type III ambulance, with a working dem
 (stations, jail, hospital, E911 dispatch center) and the audio/dispatch module are still vision-only —
 see "Vision" below for what's planned there.
 
+## Migrated to `@avioweave/rigging`
+
+The tiller truck's fifth-wheel yaw hinge and its two independent steering groups (tractor front axle /
+trailer rear axle) now run on [`@avioweave/rigging`](https://github.com/avioweave/rigging)'s
+`HingeJoint` and `AxleGroupRegistry` primitives instead of this repo's own bespoke
+`fifthWheel.rotation.y = angle` + two hand-wired axle variables — see `src/firetruck.js`. The repo's
+own isolation test (`test/vehicles.test.mjs`, the one proving the front driver's steering input can
+never move the tillerman's rear axle and vice versa) was re-run against the migrated version with no
+changes to the test itself: all 14 tests still pass, identical to the pre-migration baseline.
+
 **See the family together:** [AvioWeave Sim](https://github.com/avioweave/sim) drives and flies a real
 county (Warren County, Virginia); this repo supplies the emergency-services vehicles, buildings and
 dispatch audio that live alongside its road network and [avioweave/automobiles](https://github.com/avioweave/automobiles)'s

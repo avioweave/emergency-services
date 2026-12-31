@@ -22,6 +22,13 @@ import { PAINT, paintMaterial } from './colors.js';
 import { buildAxle, steerAxle, rollAxle } from './wheel.js';
 import { buildLightBar, setLightBarPhase } from './lightbar.js';
 import { makeRng, mixSeed } from './rng.js';
+// Fifth-wheel hinge and front/rear independent steering groups now come from
+// @avioweave/rigging, which generalized this exact mechanism (and this
+// repo's own isolation test -- see test/vehicles.test.mjs) into a reusable
+// package. This replaces the bespoke `fifthWheel.rotation.y = angle` and two
+// separately-named-but-hand-wired axle variables with the shared primitives.
+import { createHingeJoint, setHingeAngle, applyHingeJoint, createAxleGroupRegistry } from '@avioweave/rigging';
+import { applyTransformToObject3D } from '@avioweave/rigging/three-adapter';
 
 export function buildTillerFireTruck({ seed = 1, ladderLengthM = 30 } = {}) {
   const rng = makeRng(mixSeed('tiller', seed));
@@ -64,9 +71,20 @@ export function buildTillerFireTruck({ seed = 1, ladderLengthM = 30 } = {}) {
   // ---- Fifth wheel (tractor/trailer yaw hinge) ----
   // Sits at the tractor's rear-axle plane, just behind the cab -- the real
   // kingpin location, and the point the whole trailer section pivots about.
+  // The hinge itself is @avioweave/rigging's HingeJoint primitive: a pivot
+  // point + yaw axis + angle, with full-turn limits. applyHingeJoint()
+  // computes the resulting world transform; the three-adapter writes it onto
+  // this THREE.Group.
+  const fifthWheelPivot = [-tractorWheelbase / 2 - 0.3, 0, 0];
+  const fifthWheelHinge = createHingeJoint({
+    pivot: fifthWheelPivot,
+    axis: [0, 1, 0],
+    minAngle: -Math.PI,
+    maxAngle: Math.PI,
+  });
   const fifthWheel = new THREE.Group();
   fifthWheel.name = 'fifth_wheel';
-  fifthWheel.position.set(-tractorWheelbase / 2 - 0.3, 0, 0);
+  applyTransformToObject3D(fifthWheel, applyHingeJoint(fifthWheelHinge));
   root.add(fifthWheel);
 
   // ---- Trailer (ladder bed + tiller cab), hung off the fifth wheel ----
@@ -128,9 +146,21 @@ export function buildTillerFireTruck({ seed = 1, ladderLengthM = 30 } = {}) {
   trailerLightBar.position.set(-trailerLength * 0.15, bedHeight + 0.55 + 0.19, 0);
   trailer.add(trailerLightBar);
 
+  // Independent front/rear steering groups -- @avioweave/rigging's
+  // AxleGroupRegistry. Two named groups, each owning its own angle slot, is
+  // what guarantees the driver's front-axle input and the tillerman's own
+  // rear-axle input can never cross-affect each other (see
+  // test/vehicles.test.mjs's isolation tests, now proved against this
+  // migrated version instead of two hand-wired local variables).
+  const steering = createAxleGroupRegistry();
+  steering.register('tractor-front', [frontAxle], { minAngle: -0.7, maxAngle: 0.7 });
+  steering.register('trailer-rear', [trailerRearAxle], { minAngle: -0.7, maxAngle: 0.7 });
+
   root.userData.tractor = { group: tractor, frontAxle, rearAxle, lightBar: tractorLightBar };
   root.userData.trailer = { group: trailer, rearAxle: trailerRearAxle, lightBar: trailerLightBar, turntable, ladderPivot, ladderMesh };
   root.userData.fifthWheel = fifthWheel;
+  root.userData.fifthWheelHinge = fifthWheelHinge;
+  root.userData.steering = steering;
   root.userData.boundingLength = tractorLength + 0.3 + trailerLength;
   root.userData.boundingWidth = width;
 
@@ -159,11 +189,18 @@ export function updateTillerFireTruck(group, dt, {
   t = 0,
   lightsOn = true,
 } = {}) {
-  const { tractor, trailer, fifthWheel } = group.userData;
+  const { tractor, trailer, fifthWheel, fifthWheelHinge, steering } = group.userData;
 
-  steerAxle(tractor.frontAxle, frontSteerAngle);
-  steerAxle(trailer.rearAxle, rearSteerAngle); // independent of frontSteerAngle
-  fifthWheel.rotation.y = articulationAngle;
+  // Independent steer groups: steering one never touches the other's angle.
+  const frontAngle = steering.steer('tractor-front', frontSteerAngle);
+  const rearAngle = steering.steer('trailer-rear', rearSteerAngle);
+  steerAxle(tractor.frontAxle, frontAngle);
+  steerAxle(trailer.rearAxle, rearAngle); // independent of frontSteerAngle
+
+  // Fifth-wheel hinge: setHingeAngle clamps, applyHingeJoint computes the
+  // resulting world transform, the three-adapter writes it onto the Group.
+  setHingeAngle(fifthWheelHinge, articulationAngle);
+  applyTransformToObject3D(fifthWheel, applyHingeJoint(fifthWheelHinge));
 
   for (const a of [tractor.frontAxle, tractor.rearAxle, trailer.rearAxle]) rollAxle(a, speed * dt);
 
